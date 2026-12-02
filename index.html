@@ -1011,7 +1011,7 @@ function updateAuthButton(){
   if(!button) return;
   button.title=vfCurrentUser ? 'حساب کاربری' : 'ورود / عضویت';
   button.setAttribute('aria-label',button.title);
-  button.onclick=()=>authModal(vfCurrentUser?'profile':'login');
+  button.onclick=()=>{if(vfCurrentUser){window.location.href='account.html';}else{authModal('login');}};
 }
 vfSupabase.auth.onAuthStateChange((event,session)=>{
   vfCurrentUser=session?.user||null;

@@ -170,7 +170,7 @@ async function authModal(view='login'){
   if(view==='profile' && vfCurrentUser){
     openModal('<h3>پروفایل VICE FRAME</h3><p>در حال بارگذاری…</p>');
     const {data:p,error}=await vfSupabase.from('profiles').select('username,avatar_url,created_at').eq('id',vfCurrentUser.id).maybeSingle();
-    if(error){$('#modalContent').innerHTML='<h3>پروفایل</h3><div class="notice">ابتدا SQL ساخت پروفایل را در Supabase اجرا کن.</div><button class="btn" id="vfCloseProfile">بستن</button>';$('#vfCloseProfile').onclick=closeModal;return;}
+    if(error){$('#modalContent').innerHTML=`<h3>پروفایل</h3><div class="notice">خطا در دریافت پروفایل: ${String(error.message||error.code||'خطای نامشخص').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}</div><button class="btn" id="vfCloseProfile">بستن</button>`;$('#vfCloseProfile').onclick=closeModal;return;}
     const fallback='https://ui-avatars.com/api/?name=VF&background=281b3d&color=fff&size=160';
     const joined=p?.created_at?new Date(p.created_at).toLocaleDateString('fa-IR'):'—';
     $('#modalContent').innerHTML=`<h3>پروفایل VICE FRAME</h3><div class="vf-profile">

@@ -759,6 +759,26 @@ body.light-theme #news .featured-story .featured-cta span{color:#a51d70!importan
  #news .featured-story .featured-topline{align-items:flex-start;flex-direction:column}
 }
 
+
+/* FIX: restore the GTA VI featured image (a later legacy rule hid the img) */
+#news .featured-story .featured-bg-image{
+ display:block!important;
+ position:absolute!important;
+ top:0!important;left:0!important;right:0!important;
+ width:100%!important;height:265px!important;
+ object-fit:cover!important;object-position:center 42%!important;
+ z-index:0!important;pointer-events:none!important;
+}
+#news .featured-story:after{
+ z-index:1!important;
+}
+#news .featured-story .featured-body{
+ position:relative!important;z-index:2!important;
+}
+@media(max-width:700px){
+ #news .featured-story .featured-bg-image{height:225px!important}
+}
+
 </style>
 </head>
 <body>

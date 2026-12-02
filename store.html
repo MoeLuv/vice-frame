@@ -164,7 +164,7 @@ function authMessage(message, isError=false){
   const node = document.getElementById('authMessage');
   if(node){ node.textContent = message; node.style.color = isError ? '#ff8aa8' : 'var(--cyan)'; }
 }
-function authModal(view='login'){
+async function authModal(view='login'){
   const content = document.getElementById('modalContent');
   if(!content) return;
   if(view==='profile' && vfCurrentUser){

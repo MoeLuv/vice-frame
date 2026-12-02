@@ -779,6 +779,24 @@ body.light-theme #news .featured-story .featured-cta span{color:#a51d70!importan
  #news .featured-story .featured-bg-image{height:225px!important}
 }
 
+
+/* FINAL FIX: render the featured GTA VI artwork as a CSS background.
+   This avoids conflicting legacy rules that were hiding the image element. */
+#news .featured-story .featured-bg-image{display:none!important}
+#news .featured-story:after{
+ content:""!important;
+ position:absolute!important;
+ inset:0!important;
+ z-index:1!important;
+ pointer-events:none!important;
+ background:
+  linear-gradient(90deg,rgba(8,9,20,.08),rgba(8,9,20,.22) 35%,rgba(8,9,20,.78)),
+  linear-gradient(0deg,rgba(7,8,18,.90),rgba(7,8,18,.02) 78%),
+  url("./assets/vice-frame-gta6-featured.png") center 42%/cover no-repeat!important;
+}
+#news .featured-story .featured-body{position:relative!important;z-index:3!important}
+#news .featured-story:before{z-index:2!important}
+
 </style>
 </head>
 <body>

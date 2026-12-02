@@ -808,7 +808,7 @@ body.light-theme #news .featured-story .featured-cta span{color:#a51d70!importan
 .auth-submit{width:100%;margin-top:5px}
 .auth-user-email{direction:ltr;text-align:center;overflow-wrap:anywhere;color:var(--cyan);font-size:13px}
 
-</style>
+.vf-profile{display:grid;gap:12px;text-align:center}.vf-avatar{width:88px;height:88px;border-radius:50%;object-fit:cover;margin:auto;border:2px solid #d76bd8;background:#21172d}.vf-profile label{display:block;text-align:right;font-size:12px;color:var(--muted)}.vf-profile input{width:100%;margin:5px 0;background:#090d16;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:10px}.vf-profile-actions{display:flex;gap:8px}.vf-profile-actions button{flex:1}body.light-theme .vf-profile input{background:#fff;color:#211b2c}</style>
 </head>
 <body>
 
@@ -931,15 +931,21 @@ function authModal(view='login'){
   const content = document.getElementById('modalContent');
   if(!content) return;
   if(view==='profile' && vfCurrentUser){
-    content.innerHTML = `<h3>حساب VICE FRAME</h3><p class="auth-user-email">${vfCurrentUser.email || ''}</p>
-      <div class="notice">وارد حساب کاربری خودت شده‌ای.</div>
-      <div class="modal-actions"><button class="btn primary" id="vfSignOut">خروج از حساب</button><button class="btn" id="vfAuthClose">بستن</button></div>`;
-    document.getElementById('vfSignOut').onclick = async () => {
-      const {error} = await vfSupabase.auth.signOut();
-      if(error) authMessage(error.message,true); else closeModal();
-    };
-    document.getElementById('vfAuthClose').onclick = closeModal;
-    openModal(content.innerHTML);
+    openModal('<h3>پروفایل VICE FRAME</h3><p>در حال بارگذاری…</p>');
+    const {data:p,error}=await vfSupabase.from('profiles').select('username,avatar_url,created_at').eq('id',vfCurrentUser.id).maybeSingle();
+    if(error){$('#modalContent').innerHTML='<h3>پروفایل</h3><div class="notice">ابتدا SQL ساخت پروفایل را در Supabase اجرا کن.</div><button class="btn" id="vfCloseProfile">بستن</button>';$('#vfCloseProfile').onclick=closeModal;return;}
+    const fallback='https://ui-avatars.com/api/?name=VF&background=281b3d&color=fff&size=160';
+    const joined=p?.created_at?new Date(p.created_at).toLocaleDateString('fa-IR'):'—';
+    $('#modalContent').innerHTML=`<h3>پروفایل VICE FRAME</h3><div class="vf-profile">
+      <img class="vf-avatar" id="vfAvatarPreview" src="${p?.avatar_url||fallback}" alt="عکس پروفایل">
+      <div class="auth-user-email">${vfCurrentUser.email||''}</div><div class="profile-meta">تاریخ عضویت: ${joined}</div>
+      <form id="vfProfileForm"><label for="vfUsername">نام کاربری (۳ تا ۲۴ حرف انگلیسی، عدد یا _)</label><input id="vfUsername" type="text" minlength="3" maxlength="24" pattern="[A-Za-z0-9_]+" required value="${(p?.username||'').replace(/[&<>"']/g,'')}">
+      <label for="vfAvatarFile">عکس پروفایل (PNG/JPG/WebP تا ۲ مگابایت)</label><input id="vfAvatarFile" type="file" accept="image/png,image/jpeg,image/webp">
+      <div id="vfProfileMessage" class="auth-message"></div><div class="vf-profile-actions"><button class="btn primary" type="submit">ذخیره پروفایل</button><button class="btn" type="button" id="vfSignOut">خروج</button></div></form><button class="auth-link" id="vfCloseProfile">بستن</button></div>`;
+    $('#vfCloseProfile').onclick=closeModal;
+    $('#vfSignOut').onclick=async()=>{const {error}=await vfSupabase.auth.signOut();if(!error)closeModal();};
+    $('#vfAvatarFile').onchange=e=>{const f=e.target.files[0];if(f&&f.size<=2097152&&['image/png','image/jpeg','image/webp'].includes(f.type))$('#vfAvatarPreview').src=URL.createObjectURL(f);else if(f){$('#vfProfileMessage').textContent='فقط تصویر معتبر تا ۲ مگابایت مجاز است.';e.target.value='';}};
+    $('#vfProfileForm').onsubmit=async e=>{e.preventDefault();const msg=$('#vfProfileMessage'),btn=e.currentTarget.querySelector('[type=submit]'),username=$('#vfUsername').value.trim(),file=$('#vfAvatarFile').files[0];if(!/^[A-Za-z0-9_]{3,24}$/.test(username)){msg.textContent='نام کاربری باید ۳ تا ۲۴ حرف انگلیسی، عدد یا _ باشد.';return;}btn.disabled=true;msg.textContent='در حال ذخیره…';try{let avatar=p?.avatar_url||null;if(file){const ext=file.type==='image/png'?'png':file.type==='image/webp'?'webp':'jpg',path=vfCurrentUser.id+'/avatar-'+Date.now()+'.'+ext;const up=await vfSupabase.storage.from('vf-avatars').upload(path,file,{upsert:true,contentType:file.type});if(up.error)throw up.error;avatar=vfSupabase.storage.from('vf-avatars').getPublicUrl(path).data.publicUrl;}const saved=await vfSupabase.from('profiles').upsert({id:vfCurrentUser.id,username,avatar_url:avatar},{onConflict:'id'});if(saved.error)throw saved.error;msg.textContent='پروفایل ذخیره شد!';}catch(err){msg.textContent=err.message||'خطا در ذخیره پروفایل';}finally{btn.disabled=false;}};
     return;
   }
   const titles = {login:'ورود به VICE FRAME',signup:'ساخت حساب VICE FRAME',forgot:'بازیابی رمز عبور',update:'انتخاب رمز عبور جدید'};

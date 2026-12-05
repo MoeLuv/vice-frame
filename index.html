@@ -810,9 +810,48 @@ body.light-theme #news .featured-story .featured-cta span{color:#a51d70!importan
 .auth-submit{width:100%;margin-top:5px}
 .auth-user-email{direction:ltr;text-align:center;overflow-wrap:anywhere;color:var(--cyan);font-size:13px}
 
-.vf-profile{display:grid;gap:12px;text-align:center}.vf-avatar{width:88px;height:88px;border-radius:50%;object-fit:cover;margin:auto;border:2px solid #d76bd8;background:#21172d}.vf-profile label{display:block;text-align:right;font-size:12px;color:var(--muted)}.vf-profile input{width:100%;margin:5px 0;background:#090d16;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:10px}.vf-profile-actions{display:flex;gap:8px}.vf-profile-actions button{flex:1}body.light-theme .vf-profile input{background:#fff;color:#211b2c}</style>
+.vf-profile{display:grid;gap:12px;text-align:center}.vf-avatar{width:88px;height:88px;border-radius:50%;object-fit:cover;margin:auto;border:2px solid #d76bd8;background:#21172d}.vf-profile label{display:block;text-align:right;font-size:12px;color:var(--muted)}.vf-profile input{width:100%;margin:5px 0;background:#090d16;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:10px}.vf-profile-actions{display:flex;gap:8px}.vf-profile-actions button{flex:1}body.light-theme .vf-profile input{background:#fff;color:#211b2c}
+/* Ambient moon / sun decoration — shared with the storefront */
+.sky-orb{position:fixed;z-index:0;top:145px;left:6vw;width:154px;height:154px;border-radius:50%;pointer-events:none;opacity:.72;transition:opacity .45s ease,transform .65s ease;filter:drop-shadow(0 0 28px #a9c8ff55)}
+.sky-orb:before{content:"";position:absolute;inset:-24px;border-radius:50%;background:repeating-conic-gradient(from 0deg,#b9d1ff00 0deg 8deg,#b9d1ff55 9deg 10deg,#b9d1ff00 11deg 18deg);mask:radial-gradient(circle,transparent 58%,#000 61%,#000 68%,transparent 72%);opacity:.55}
+.sky-orb:after{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 30% 28%,#ffffff66 0 5%,transparent 6%),radial-gradient(circle at 67% 63%,#52638d55 0 8%,transparent 9%),radial-gradient(circle at 40% 72%,#52638d44 0 5%,transparent 6%),linear-gradient(145deg,#e9f1ff,#9db5e6 58%,#657eaf);box-shadow:inset -16px -13px 28px #263b6d66,0 0 35px #9bb9ff55}
+body:not(.light-theme) .sky-orb:after{background:linear-gradient(145deg,#f5f8ff 0%,#c9d8f6 55%,#849bc9 100%);-webkit-mask:radial-gradient(circle at 42% 50%,#000 0 58%,transparent 59%) subtract,radial-gradient(circle at 72% 31%,#000 0 51%,transparent 52%);mask:radial-gradient(circle at 42% 50%,#000 0 58%,transparent 59%) subtract,radial-gradient(circle at 72% 31%,#000 0 51%,transparent 52%);box-shadow:none}
+body.light-theme .sky-orb{opacity:.82;filter:drop-shadow(0 0 30px #ffbd4d88);transform:rotate(12deg)}
+body.light-theme .sky-orb:before{inset:-32px;background:repeating-conic-gradient(from 0deg,#ffc04a00 0deg 7deg,#ffc04a99 8deg 10deg,#ffc04a00 11deg 15deg);mask:radial-gradient(circle,transparent 54%,#000 57%,#000 69%,transparent 72%);opacity:.9}
+body.light-theme .sky-orb:after{background:radial-gradient(circle at 32% 28%,#fff8c9 0 9%,transparent 10%),linear-gradient(145deg,#fff3a8,#ffc34f 58%,#f28b35);box-shadow:inset -12px -10px 24px #d76b1c55,0 0 42px #ffbd4d99}
+.sky-orb:after{display:none!important}
+.sky-orb .crescent-moon{position:absolute;inset:0;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 0 9px #dce8ff99) drop-shadow(0 0 24px #8eafff77)}
+body.light-theme .sky-orb .crescent-moon{display:none}
+main.wrap,footer{position:relative;z-index:1}
+@media(max-width:600px){.sky-orb{top:105px;left:3vw;width:92px;height:92px;opacity:.48}.sky-orb:before{inset:-15px}body.light-theme .sky-orb:before{inset:-20px}}
+/* Gentle theme transition — keep the moon and sun fully formed */
+body{transition:background .65s ease,color .65s ease}
+body header,body footer,body .ticker,body .card,body .btn,body .iconbtn,body .profile-action,body .store-shell,body .modal,body .vf-rail{transition:background-color .65s ease,border-color .65s ease,color .65s ease,box-shadow .65s ease,background .65s ease}
+.sky-orb{transition:filter .65s ease}
+.sky-orb:before{transition:background .65s ease,opacity .65s ease,inset .65s ease}
+.sky-orb .crescent-moon{transition:none!important;transform:none!important;opacity:1!important}
+body.light-theme .sky-orb .crescent-moon{display:none}
+#themeIcon{transition:transform .45s ease}
+#themeToggle:active #themeIcon{transform:rotate(20deg) scale(.94)}
+@media(prefers-reduced-motion:reduce){body,body *,body *:before,body *:after{transition-duration:.01ms!important;animation-duration:.01ms!important}}
+/* Full sun for light mode and larger crescent for dark mode */
+.sky-orb .crescent-moon{transform:scale(1.48)!important;transform-origin:50% 50%!important}
+.sky-orb .sun-disc{display:none;position:absolute;inset:-4%;width:108%;height:108%;overflow:visible;filter:drop-shadow(0 0 12px #ffd36b) drop-shadow(0 0 30px #ffae42aa)}
+body.light-theme .sky-orb .crescent-moon{display:none}
+body.light-theme .sky-orb .sun-disc{display:block}
+@media(max-width:600px){.sky-orb .crescent-moon{transform:scale(1.2)}.sky-orb .sun-disc{inset:-4%;width:108%;height:108%}}
+/* Make the complete sun clearly visible in light mode */
+.sky-orb .sun-disc{display:none!important}
+body.light-theme .sky-orb .sun-disc{display:block!important;visibility:visible!important;opacity:1!important;position:absolute;inset:-12%!important;width:124%!important;height:124%!important;z-index:3;overflow:visible;filter:drop-shadow(0 0 14px #ffd36b) drop-shadow(0 0 34px #ffae42cc)}
+body.light-theme .sky-orb{opacity:1!important;filter:drop-shadow(0 0 32px #ffbd4d99)}
+body.light-theme .sky-orb:before{opacity:.55}
+body.light-theme .sky-orb .sun-disc circle{r:57}
+@media(max-width:600px){body.light-theme .sky-orb{opacity:1!important}.sky-orb .sun-disc{inset:-12%!important;width:124%!important;height:124%!important}}
+
+</style>
 </head>
 <body>
+<div class="sky-orb" aria-hidden="true"><svg class="crescent-moon" viewBox="0 0 160 160" aria-hidden="true"><defs><linearGradient id="moonGlow" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ffffff"/><stop offset="55%" stop-color="#dce8ff"/><stop offset="100%" stop-color="#91a9d8"/></linearGradient></defs><path d="M103 10 A70 70 0 1 0 103 150 A55 70 0 0 1 103 10Z" fill="url(#moonGlow)"/></svg><svg class="sun-disc" viewBox="0 0 160 160" aria-hidden="true"><defs><radialGradient id="sunGlow" cx="34%" cy="28%" r="75%"><stop offset="0%" stop-color="#fffbd0"/><stop offset="58%" stop-color="#ffd45c"/><stop offset="100%" stop-color="#f28a32"/></radialGradient></defs><g stroke="#ffc65a" stroke-width="5" stroke-linecap="round"><path d="M80 5v17M80 138v17M5 80h17M138 80h17M27 27l12 12M121 121l12 12M133 27l-12 12M39 121l-12 12"/></g><circle cx="80" cy="80" r="48" fill="url(#sunGlow)"/></svg></div>
 
 <nav class="vf-rail" aria-label="ناوبری اصلی">
  <a class="active" href="index.html" title="صفحه اصلی"><svg viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-6v-7h-4v7H4a1 1 0 0 1-1-1z"/></svg><span>خانه</span></a>

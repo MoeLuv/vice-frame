@@ -162,6 +162,14 @@ body.light-theme .sky-orb .crescent-moon{display:none}
 body.light-theme .sky-orb .crescent-moon{display:none}
 body.light-theme .sky-orb .sun-disc{display:block}
 @media(max-width:600px){.sky-orb .crescent-moon{transform:scale(1.2)}.sky-orb .sun-disc{inset:-4%;width:108%;height:108%}}
+
+/* Make the complete sun clearly visible in light mode */
+.sky-orb .sun-disc{display:none!important}
+body.light-theme .sky-orb .sun-disc{display:block!important;visibility:visible!important;opacity:1!important;position:absolute;inset:-12%!important;width:124%!important;height:124%!important;z-index:3;overflow:visible;filter:drop-shadow(0 0 14px #ffd36b) drop-shadow(0 0 34px #ffae42cc)}
+body.light-theme .sky-orb{opacity:1!important;filter:drop-shadow(0 0 32px #ffbd4d99)}
+body.light-theme .sky-orb:before{opacity:.55}
+body.light-theme .sky-orb .sun-disc circle{r:57}
+@media(max-width:600px){body.light-theme .sky-orb{opacity:1!important}.sky-orb .sun-disc{inset:-12%!important;width:124%!important;height:124%!important}}
 </style></head><body>
 <div class="sky-orb" aria-hidden="true"><svg class="crescent-moon" viewBox="0 0 160 160" aria-hidden="true"><defs><linearGradient id="moonGlow" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ffffff"/><stop offset="55%" stop-color="#dce8ff"/><stop offset="100%" stop-color="#91a9d8"/></linearGradient></defs><path d="M103 10 A70 70 0 1 0 103 150 A55 70 0 0 1 103 10Z" fill="url(#moonGlow)"/></svg><svg class="sun-disc" viewBox="0 0 160 160" aria-hidden="true"><defs><radialGradient id="sunGlow" cx="34%" cy="28%" r="75%"><stop offset="0%" stop-color="#fffbd0"/><stop offset="58%" stop-color="#ffd45c"/><stop offset="100%" stop-color="#f28a32"/></radialGradient></defs><g stroke="#ffc65a" stroke-width="5" stroke-linecap="round"><path d="M80 5v17M80 138v17M5 80h17M138 80h17M27 27l12 12M121 121l12 12M133 27l-12 12M39 121l-12 12"/></g><circle cx="80" cy="80" r="48" fill="url(#sunGlow)"/></svg></div>
 <nav class="vf-rail" aria-label="ناوبری اصلی">

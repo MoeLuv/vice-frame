@@ -989,18 +989,18 @@ async function handleAuthSubmit(event){
   const method=document.querySelector('input[name="vfAuthMethod"]:checked')?.value||'email';
   const identity=document.getElementById('vfAuthIdentity')?.value.trim();
   const email=identity;
-  const rawPhone=identity?.replace(/[\\s()-]/g,'');
+  const rawPhone=identity?.replace(/[\s()-]/g,'');
   const phone=rawPhone?.startsWith('09')?'+98'+rawPhone.slice(1):rawPhone;
   const password=document.getElementById('vfAuthPassword')?.value;
   if(mode!=='update'&&mode!=='phone-verify'&&!identity){authMessage(method==='phone'?'شماره موبایل را وارد کن.':'ایمیل را وارد کن.',true);return;}
-  if((mode==='login'||mode==='signup')&&method==='phone'&&!/^09\\d{9}$/.test(rawPhone)){authMessage('شماره موبایل باید با 09 شروع شود و ۱۱ رقم باشد.',true);return;}
+  if((mode==='login'||mode==='signup')&&method==='phone'&&!/^09\d{9}$/.test(rawPhone)){authMessage('شماره موبایل باید با 09 شروع شود و ۱۱ رقم باشد.',true);return;}
   if((mode==='login'||mode==='signup'||mode==='update')&&(!password||password.length<8)){authMessage('رمز عبور باید حداقل ۸ کاراکتر باشد.',true);return;}
   button.disabled=true;button.textContent='لطفاً صبر کن…';
   let result;
   try{
     if(mode==='phone-verify'){
       const token=document.getElementById('vfPhoneOtp')?.value.trim();
-      if(!/^\\d{6}$/.test(token)){authMessage('کد پیامکی ۶ رقمی را وارد کن.',true);return;}
+      if(!/^\d{6}$/.test(token)){authMessage('کد پیامکی ۶ رقمی را وارد کن.',true);return;}
       result=await vfSupabase.auth.verifyOtp({phone:window.vfPendingPhone,token,type:'sms'});
       if(!result.error){authMessage('شماره تأیید شد و وارد حساب شدی.');setTimeout(closeModal,800);}
     }else if(mode==='signup'){

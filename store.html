@@ -125,6 +125,13 @@ body.light-theme .vf-rail a{color:#62556e}body.light-theme .vf-rail a:hover,body
 .sky-orb{position:fixed;z-index:0;top:145px;left:6vw;width:154px;height:154px;border-radius:50%;pointer-events:none;opacity:.72;transition:opacity .45s ease,transform .65s ease;filter:drop-shadow(0 0 28px #a9c8ff55)}
 .sky-orb:before{content:"";position:absolute;inset:-24px;border-radius:50%;background:repeating-conic-gradient(from 0deg,#b9d1ff00 0deg 8deg,#b9d1ff55 9deg 10deg,#b9d1ff00 11deg 18deg);mask:radial-gradient(circle,transparent 58%,#000 61%,#000 68%,transparent 72%);opacity:.55}
 .sky-orb:after{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 30% 28%,#ffffff66 0 5%,transparent 6%),radial-gradient(circle at 67% 63%,#52638d55 0 8%,transparent 9%),radial-gradient(circle at 40% 72%,#52638d44 0 5%,transparent 6%),linear-gradient(145deg,#e9f1ff,#9db5e6 58%,#657eaf);box-shadow:inset -16px -13px 28px #263b6d66,0 0 35px #9bb9ff55}
+/* Dark mode moon becomes a luminous crescent */
+body:not(.light-theme) .sky-orb:after{
+ background:linear-gradient(145deg,#f5f8ff 0%,#c9d8f6 55%,#849bc9 100%);
+ -webkit-mask:radial-gradient(circle at 42% 50%,#000 0 58%,transparent 59%) subtract,radial-gradient(circle at 72% 31%,#000 0 51%,transparent 52%);
+ mask:radial-gradient(circle at 42% 50%,#000 0 58%,transparent 59%) subtract,radial-gradient(circle at 72% 31%,#000 0 51%,transparent 52%);
+ box-shadow:none;
+}
 body.light-theme .sky-orb{opacity:.82;filter:drop-shadow(0 0 30px #ffbd4d88);transform:rotate(12deg)}
 body.light-theme .sky-orb:before{inset:-32px;background:repeating-conic-gradient(from 0deg,#ffc04a00 0deg 7deg,#ffc04a99 8deg 10deg,#ffc04a00 11deg 15deg);mask:radial-gradient(circle,transparent 54%,#000 57%,#000 69%,transparent 72%);opacity:.9}
 body.light-theme .sky-orb:after{background:radial-gradient(circle at 32% 28%,#fff8c9 0 9%,transparent 10%),linear-gradient(145deg,#fff3a8,#ffc34f 58%,#f28b35);box-shadow:inset -12px -10px 24px #d76b1c55,0 0 42px #ffbd4d99}

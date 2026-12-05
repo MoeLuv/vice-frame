@@ -802,7 +802,8 @@ body.light-theme #news .featured-story .featured-cta span{color:#a51d70!importan
 /* VICE FRAME real Supabase authentication */
 .auth-form{display:grid;gap:10px;margin-top:12px}
 .auth-form label{font-size:12px;color:var(--muted);text-align:right}
-.auth-form input{margin:0!important}
+.auth-form input,.auth-form select{margin:0!important;width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--text);font:inherit}
+.auth-method{display:grid;grid-template-columns:1fr 1fr;gap:8px}.auth-method label{border:1px solid var(--line);border-radius:10px;padding:10px;text-align:center;cursor:pointer}.auth-method input{width:auto;margin-left:6px!important;accent-color:var(--pink)}
 .auth-message{font-size:12px;min-height:22px;color:var(--cyan);margin-top:8px}
 .auth-links{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:12px}
 .auth-link{border:0;background:transparent;color:var(--pink);font:inherit;font-size:12px;padding:4px;cursor:pointer}
@@ -956,7 +957,8 @@ async function authModal(view='login'){
     forgot:'لینک بازیابی رمز به ایمیلت ارسال می‌شود.',
     update:'رمز عبور جدید و مطمئنی برای حسابت انتخاب کن.'
   };
-  const emailField = view==='update' ? '' : '<label for="vfAuthEmail">ایمیل</label><input id="vfAuthEmail" type="email" autocomplete="email" placeholder="name@example.com" required>';
+  const methodField = (view==='login'||view==='signup') ? '<div class="auth-method"><label><input type="radio" name="vfAuthMethod" value="email" checked> ایمیل</label><label><input type="radio" name="vfAuthMethod" value="phone"> شماره موبایل</label></div>' : '';
+  const identityField = view==='update' ? '' : '<label for="vfAuthIdentity" id="vfIdentityLabel">'+(view==='forgot'?'ایمیل': 'ایمیل')+'</label><input id="vfAuthIdentity" type="email" autocomplete="email" placeholder="name@example.com" required>';
   const passwordField = (view==='login'||view==='signup'||view==='update') ?
     '<label for="vfAuthPassword">'+(view==='update'?'رمز عبور جدید':'رمز عبور')+'</label><input id="vfAuthPassword" type="password" minlength="8" autocomplete="'+(view==='login'?'current-password':'new-password')+'" placeholder="حداقل ۸ کاراکتر" required>' : '';
   const submitLabel = {login:'ورود',signup:'ثبت‌نام',forgot:'ارسال لینک بازیابی',update:'ذخیره رمز جدید'}[view];
@@ -969,7 +971,7 @@ async function authModal(view='login'){
     : '';
   content.innerHTML = `<h3>${titles[view]}</h3><p>${descriptions[view]}</p>
     <form class="auth-form" id="vfAuthForm" data-mode="${view}" novalidate>
-      ${emailField}${passwordField}
+      ${methodField}${identityField}${passwordField}
       <button class="btn primary auth-submit" type="submit">${submitLabel}</button>
     </form>
     <div id="authMessage" class="auth-message" role="status" aria-live="polite"></div>
@@ -977,23 +979,40 @@ async function authModal(view='login'){
   document.getElementById('vfAuthCancel').onclick = closeModal;
   content.querySelectorAll('[data-auth-view]').forEach(button => button.addEventListener('click',()=>authModal(button.dataset.authView)));
   document.getElementById('vfAuthForm').addEventListener('submit',handleAuthSubmit);
+  const methodRadios=content.querySelectorAll('input[name="vfAuthMethod"]');
+  methodRadios.forEach(r=>r.addEventListener('change',()=>{const phone=r.value==='phone'&&r.checked,field=document.getElementById('vfAuthIdentity'),label=document.getElementById('vfIdentityLabel');field.type=phone?'tel':'email';field.inputMode=phone?'numeric':'email';field.autocomplete=phone?'tel':'email';field.placeholder=phone?'09123456789':'name@example.com';label.textContent=phone?'شماره موبایل ایران':'ایمیل';}));
   document.getElementById('modalBack').classList.add('open');
 }
 async function handleAuthSubmit(event){
   event.preventDefault();
   const form=event.currentTarget, mode=form.dataset.mode, button=form.querySelector('button[type="submit"]');
-  const email=document.getElementById('vfAuthEmail')?.value.trim();
+  const method=document.querySelector('input[name="vfAuthMethod"]:checked')?.value||'email';
+  const identity=document.getElementById('vfAuthIdentity')?.value.trim();
+  const email=identity;
+  const rawPhone=identity?.replace(/[\\s()-]/g,'');
+  const phone=rawPhone?.startsWith('09')?'+98'+rawPhone.slice(1):rawPhone;
   const password=document.getElementById('vfAuthPassword')?.value;
-  if((mode!=='update') && !email){authMessage('ایمیل را وارد کن.',true);return;}
-  if((mode==='login'||mode==='signup'||mode==='update') && (!password || password.length<8)){authMessage('رمز عبور باید حداقل ۸ کاراکتر باشد.',true);return;}
+  if(mode!=='update'&&mode!=='phone-verify'&&!identity){authMessage(method==='phone'?'شماره موبایل را وارد کن.':'ایمیل را وارد کن.',true);return;}
+  if((mode==='login'||mode==='signup')&&method==='phone'&&!/^09\\d{9}$/.test(rawPhone)){authMessage('شماره موبایل باید با 09 شروع شود و ۱۱ رقم باشد.',true);return;}
+  if((mode==='login'||mode==='signup'||mode==='update')&&(!password||password.length<8)){authMessage('رمز عبور باید حداقل ۸ کاراکتر باشد.',true);return;}
   button.disabled=true;button.textContent='لطفاً صبر کن…';
   let result;
   try{
-    if(mode==='signup'){
-      result=await vfSupabase.auth.signUp({email,password,options:{emailRedirectTo:authRedirectUrl()}});
-      if(!result.error) authMessage(result.data.session ? 'حساب ساخته شد و وارد شدی.' : 'حساب ساخته شد؛ برای فعال‌سازی، ایمیلت را بررسی و تأیید کن.');
+    if(mode==='phone-verify'){
+      const token=document.getElementById('vfPhoneOtp')?.value.trim();
+      if(!/^\\d{6}$/.test(token)){authMessage('کد پیامکی ۶ رقمی را وارد کن.',true);return;}
+      result=await vfSupabase.auth.verifyOtp({phone:window.vfPendingPhone,token,type:'sms'});
+      if(!result.error){authMessage('شماره تأیید شد و وارد حساب شدی.');setTimeout(closeModal,800);}
+    }else if(mode==='signup'){
+      if(method==='phone'){
+        result=await vfSupabase.auth.signUp({phone,password});
+        if(!result.error){window.vfPendingPhone=phone;form.dataset.mode='phone-verify';form.innerHTML='<label for="vfPhoneOtp">کد تأیید پیامکی</label><input id="vfPhoneOtp" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="کد ۶ رقمی" required><button class="btn primary auth-submit" type="submit">تأیید شماره و ورود</button>';authMessage('کد تأیید به شماره '+rawPhone+' ارسال شد.');}
+      }else{
+        result=await vfSupabase.auth.signUp({email,password,options:{emailRedirectTo:authRedirectUrl()}});
+        if(!result.error) authMessage(result.data.session ? 'حساب ساخته شد و وارد شدی.' : 'حساب ساخته شد؛ برای فعال‌سازی، ایمیلت را بررسی و تأیید کن.');
+      }
     }else if(mode==='login'){
-      result=await vfSupabase.auth.signInWithPassword({email,password});
+      result=await vfSupabase.auth.signInWithPassword(method==='phone'?{phone,password}:{email,password});
       if(!result.error){authMessage('ورود موفق بود.');setTimeout(closeModal,650);}
     }else if(mode==='forgot'){
       result=await vfSupabase.auth.resetPasswordForEmail(email,{redirectTo:authRedirectUrl()});
@@ -1006,7 +1025,7 @@ async function handleAuthSubmit(event){
   }catch(error){authMessage('ارتباط با سرویس برقرار نشد. اتصال اینترنت را بررسی کن.',true);}
   finally{button.disabled=false;button.textContent=submitLabelFor(mode);}
 }
-function submitLabelFor(mode){return {login:'ورود',signup:'ثبت‌نام',forgot:'ارسال لینک بازیابی',update:'ذخیره رمز جدید'}[mode]||'ادامه';}
+function submitLabelFor(mode){return {login:'ورود',signup:'ثبت‌نام',forgot:'ارسال لینک بازیابی',update:'ذخیره رمز جدید','phone-verify':'تأیید شماره و ورود'}[mode]||'ادامه';}
 function updateAuthButton(){
   const button=document.getElementById('loginBtn');
   if(!button) return;
